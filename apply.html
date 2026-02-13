@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+    .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; text-align: center; }
+    .header h1 { font-size: 2em; margin-bottom: 10px; }
+    .header p { opacity: 0.95; font-size: 1.1em; }
+    .back-link { display: inline-block; margin-bottom: 15px; color: white; text-decoration: none; font-size: 0.9em; opacity: 0.9; }
+    .back-link:hover { opacity: 1; text-decoration: underline; }
+    .form-section { padding: 40px 30px; }
+    .warning { background: #fff3cd; border: 2px solid #ffc107; padding: 15px; border-radius: 8px; margin-bottom: 25px; text-align: center; font-weight: bold; color: #856404; }
+    .form-group { margin-bottom: 25px; }
+    label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; font-size: 0.95em; }
+    .required { color: #dc3545; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em; font-family: inherit; transition: border-color 0.3s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2a5298; }
+    textarea { min-height: 100px; resize: vertical; }
+    .file-upload { position: relative; display: inline-block; width: 100%; }
+    .file-upload input[type="file"] { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .file-upload-label { display: flex; align-items: center; justify-content: center; padding: 20px; border: 2px dashed #2a5298; border-radius: 8px; background: #f8f9fa; cursor: pointer; transition: all 0.3s; }
+    .file-upload-label:hover { background: #e9ecef; border-color: #1e3c72; }
+    .file-name { margin-top: 10px; font-size: 0.9em; color: #666; font-style: italic; }
+    .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+    .submit-btn:hover { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    .submit-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+    .loading { display: none; text-align: center; padding: 20px; }
+    .loading.active { display: block; }
+    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #2a5298; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .message { padding: 15px; border-radius: 8px; margin-bottom: 20px; display: none; }
+    .message.success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; display: block; }
+    .message.error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; display: block; }
+    .help-text { font-size: 0.85em; color: #666; margin-top: 5px; }
+    h3 { color: #2a5298; margin: 30px 0 20px; border-bottom: 2px solid #2a5298; padding-bottom: 10px; }
+    h3:first-of-type { margin-top: 0; }
+    @media (max-width: 768px) { .container { border-radius: 0; } .form-section { padding: 25px 20px; } .header h1 { font-size: 1.5em; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 id="positionTitle">Job Application</h1>
+      <p>Steelwool Africa - Job Application</p>
+    </div>
+    <div class="form-section">
+      <div class="warning">WARNING: DO NOT MAKE PAYMENT FOR FACILITATION OF RECRUITMENT PROCESS</div>
+      <div id="messageBox" class="message"></div>
+      
+      <form id="applicationForm" novalidate>
+        <input type="hidden" name="position" id="positionInput">
+        
+        <div class="form-group">
+          <label>Email Address <span class="required">*</span></label>
+          <input type="email" name="email" required>
+          <div class="help-text">We will send confirmation to this email</div>
+        </div>
+        
+        <div class="form-group">
+          <label>First Name <span class="required">*</span></label>
+          <input type="text" name="firstName" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Last Name <span class="required">*</span></label>
+          <input type="text" name="lastName" required>
+        </div>
+        
+        <div class="form-group">
+          <label>Phone Number <span class="required">*</span></label>
+          <input type="tel" name="phone" required placeholder="e.g., 0712345678">
+        </div>
+        
+        <div class="form-group">
+          <label>ID/Passport Number <span class="required">*</span></label>
+          <input type="text" name="idNumber" required>
+        </div>
+        
+        <div class="form-group" id="dobField" style="display:none;">
+          <label>Date of Birth <span class="required">*</span></label>
+          <input type="date" name="dateOfBirth">
+        </div>
+        
+        <div class="form-group" id="ageFieldGroup" style="display:none;">
+          <label>Age <span class="required">*</span></label>
+          <input type="number" name="age" id="ageField" readonly>
+          <div class="help-text">Maximum age: 25 years</div>
+        </div>
+        
+        <div class="form-group">
+          <label>Highest Level of Education <span class="required">*</span></label>
+          <select name="education" required>
+            <option value="">Select education level</option>
+            <option value="Form 4 Certificate">Form 4 Certificate</option>
+            <option value="Certificate">Certificate</option>
+            <option value="Diploma">Diploma</option>
+            <option value="Bachelors Degree">Bachelors Degree</option>
+            <option value="Masters Degree">Masters Degree</option>
+            <option value="PhD">PhD</option>
+          </select>
+        </div>
+        
+        <div class="form-group" id="certificateField" style="display:none;">
+          <label>Certificate/Diploma in Business or Marketing <span class="required">*</span></label>
+          <select name="certificate">
+            <option value="">Select</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Years of Relevant Experience <span class="required">*</span></label>
+          <input type="number" name="yearsExperience" required min="0" step="0.5">
+        </div>
+        
+        <h3>Position-Specific Information</h3>
+        <div id="positionSpecificFields"></div>
+        
+        <div class="form-group">
+          <label>Why do you want to join Steelwool Africa? <span class="required">*</span></label>
+          <textarea name="whyJoin" required placeholder="Tell us what attracts you to this position and our company..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>When can you start? <span class="required">*</span></label>
+          <select name="availability" required>
+            <option value="">Select availability</option>
+            <option value="Immediately">Immediately</option>
+            <option value="1 Week Notice">1 Week Notice</option>
+            <option value="2 Weeks Notice">2 Weeks Notice</option>
+            <option value="1 Month Notice">1 Month Notice</option>
+            <option value="2 Months Notice">2 Months Notice</option>
+          </select>
+        </div>
+        
+        <h3>Upload Documents</h3>
+        <div class="form-group">
+          <label>Upload CV/Resume (PDF only) <span class="required">*</span></label>
+          <div class="file-upload">
+            <input type="file" id="cvFile" accept=".pdf" required>
+            <div class="file-upload-label"><span>Click to upload your CV (PDF format, max 5MB)</span></div>
+          </div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+        
+        <div class="form-group">
+          <button type="submit" class="submit-btn" id="submitBtn">Submit Application</button>
+        </div>
+      </form>
+      
+      <div class="loading" id="loadingDiv">
+        <div class="spinner"></div>
+        <p>Submitting your application...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===============================================
+    // POSITION DETECTION AND INITIALIZATION
+    // ===============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get position from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const position = urlParams.get('position');
+      
+      if (!position) {
+        alert('Invalid position link');
+        document.body.innerHTML = '<div style="text-align:center;padding:50px;font-family:sans-serif;"><h1>Invalid Link</h1><p>The position link is invalid or incomplete.</p></div>';
+        return;
+      }
+      
+      // Set position in form
+      document.getElementById('positionInput').value = position;
+      document.getElementById('positionTitle').textContent = 'Apply for ' + position.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      
+      // Handle merchandiser-specific fields
+      if (position === 'merchandiser') {
+        document.getElementById('dobField').style.display = 'block';
+        document.getElementById('ageFieldGroup').style.display = 'block';
+        document.getElementById('certificateField').style.display = 'block';
+        document.querySelector('input[name="dateOfBirth"]').required = true;
+        document.querySelector('input[name="dateOfBirth"]').onchange = function() {
+          var bd = new Date(this.value);
+          var td = new Date();
+          var age = td.getFullYear() - bd.getFullYear();
+          var m = td.getMonth() - bd.getMonth();
+          if (m < 0 || (m === 0 && td.getDate() < bd.getDate())) age--;
+          document.getElementById('ageField').value = age;
+          if (age > 25) alert('Please note: The maximum age for this position is 25 years.');
+        };
+        document.querySelector('select[name="certificate"]').required = true;
+      }
+      
+      // Load position-specific fields
+      loadFields(position);
+    });
+
+    // ===============================================
+    // HELPER FUNCTIONS
+    // ===============================================
+    function hideField(name) {
+      var el = document.querySelector('[name="' + name + '"]');
+      if (el) { 
+        var p = el.closest('.form-group'); 
+        if (p) p.style.display='none'; 
+        el.removeAttribute('required'); 
+      }
+    }
+
+    // ===============================================
+    // LOAD POSITION-SPECIFIC FIELDS
+    // ===============================================
+    function loadFields(p) {
+      var c = document.getElementById('positionSpecificFields');
+      var f = '';
+      
+      if (p === 'senior-accountant') {
+        hideField('email'); hideField('firstName'); hideField('lastName');
+        hideField('phone'); hideField('idNumber');
+        hideField('education'); hideField('yearsExperience');
+        hideField('whyJoin'); hideField('availability');
+
+        // JOB DESCRIPTION
+        f += '<div style="background:#f8f9fa;border:2px solid #2a5298;border-radius:10px;padding:25px;margin-bottom:30px;">';
+        f += '<h2 style="color:#1e3c72;margin:0 0 10px;">Company Profile</h2>';
+        f += '<p style="line-height:1.6;color:#555;">We are a leading FMCG manufacturing company of well-known and trusted brands of the homecare and floor care product segment. We are seeking a detail-oriented and experienced Senior Accountant to join our finance team. The ideal candidate will bring strong technical accounting knowledge, leadership skills, and the ability to work collaboratively across departments. This role is pivotal in ensuring accurate financial reporting, regulatory compliance, and effective financial management to support the company\'s overall success.</p>';
+        f += '<p style="color:#856404;font-weight:bold;margin:15px 0;">Please note: Shortlisting will be on a rolling basis</p>';
+        f += '<hr style="border:1px solid #e0e0e0;margin:20px 0;">';
+        f += '<h2 style="color:#1e3c72;margin:0 0 5px;">Job Description</h2>';
+        f += '<h3 style="color:#2a5298;margin:5px 0 10px;">SENIOR ACCOUNTANT</h3>';
+        f += '<p style="color:#555;margin:5px 0;"><strong>Type of Employment:</strong> 1 year renewable Contract.</p>';
+        f += '<p style="color:#555;margin:5px 0;"><strong>Reporting to:</strong> Operations Manager, General Manager and Directors</p>';
+        f += '<p style="color:#555;margin:5px 0 15px;"><strong>Purpose of role:</strong> This role is pivotal in ensuring accurate financial reporting, regulatory compliance, and effective financial management to support the company\'s overall success.</p>';
+        f += '<h4 style="color:#1e3c72;margin:15px 0 10px;">Key Result Areas (KRAs) - Role and Responsibilities:</h4>';
+        f += '<ul style="color:#555;line-height:1.8;padding-left:20px;font-size:0.95em;">';
+        f += '<li>Prepare accurate, timely, and comprehensive financial reports and statements in accordance with accounting standards and regulatory requirements.</li>';
+        f += '<li>Record and review journal entries, including prepayments, accruals, depreciation, and other adjustments, to ensure accuracy of financial records.</li>';
+        f += '<li>Oversee the preparation of financial records for annual audits, ensuring compliance with auditing standards and resolving auditor queries.</li>';
+        f += '<li>Ensure timely filing of statutory returns, payments, and regulatory submissions while maintaining compliance with governing authorities.</li>';
+        f += '<li>Lead and mentor a team of Accounts Assistants responsible for Accounts Receivable and Payable, providing training, guidance, and performance evaluation.</li>';
+        f += '<li>Monitor and manage foreign currency bank accounts, ensuring transactions are recorded using correct exchange rates.</li>';
+        f += '<li>Supervise import documentation processes, ensuring compliance with customs regulations and accurate costing of consignments.</li>';
+        f += '<li>Periodically review company insurance coverage, assessing adequacy and updating policies to mitigate risks.</li>';
+        f += '<li>Collaborate with the Inventory Controller to ensure accurate inventory valuation and reporting in financial statements.</li>';
+        f += '<li>Work closely with other departments to provide financial insights, support, and recommendations that inform strategic decision-making.</li>';
+        f += '</ul>';
+        f += '<h4 style="color:#1e3c72;margin:20px 0 10px;">Desired Candidate Profile:</h4>';
+        f += '<ul style="color:#555;line-height:1.8;padding-left:20px;font-size:0.95em;">';
+        f += '<li>Bachelor\'s degree in Accounting, Finance, or a related field (CPA or equivalent certification preferred).</li>';
+        f += '<li>Minimum of 7 years of progressive accounting experience. Previous work experience in Manufacturing is an added advantage.</li>';
+        f += '<li>Strong understanding of accounting principles, regulatory requirements, and audit processes.</li>';
+        f += '<li>Proven leadership experience with the ability to manage and develop a team.</li>';
+        f += '<li>Proficiency in accounting software and advanced MS Excel skills.</li>';
+        f += '<li>Strong analytical, problem-solving, and organizational skills, excellent communication and interpersonal abilities.</li>';
+        f += '</ul></div>';
+
+        // PERSONAL INFORMATION
+        f += '<h3 style="color:#2a5298;border-bottom:2px solid #2a5298;padding-bottom:10px;margin:30px 0 20px;">Personal Information</h3>';
+        f += '<div style="background:#f8f9fa;padding:12px;border-radius:8px;margin-bottom:20px;color:#555;font-style:italic;">Dear Applicant, Ensure that you are specific and detailed as possible where required. Poorly filled applications will not be considered and reduces the chances of you getting short listed.</div>';
+        f += '<div class="form-group"><label>Email Address <span class="required">*</span></label><input type="email" name="email" required><div class="help-text">We will send confirmation to this email</div></div>';
+        f += '<div class="form-group"><label>Your Full Name <span class="required">*</span></label><input type="text" name="firstName" required></div>';
+        f += '<div class="form-group"><label>Your Phone No. eg 0700 000 000 <span class="required">*</span></label><input type="tel" name="phone" required></div>';
+        f += '<div class="form-group"><label>Age <span class="required">*</span></label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="age" value="27 - 30 yrs" required> 27 - 30 yrs</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="age" value="31 - 34 yrs"> 31 - 34 yrs</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="age" value="35 - 39 yrs"> 35 - 39 yrs</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="age" value="40 - 43 yrs"> 40 - 43 yrs</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="age" value="Other"> Other</label></div></div>';
+        f += '<div class="form-group"><label>What is your current salary? <span class="required">*</span></label><input type="text" name="currentSalary" required></div>';
+        f += '<div class="form-group"><label>List your salary expectation <span class="required">*</span></label><input type="text" name="salaryExpectation" required></div>';
+        f += '<div class="form-group"><label>In which town do you reside? <span class="required">*</span></label><input type="text" name="town" required></div>';
+
+        // EDUCATION
+        f += '<h3 style="color:#2a5298;border-bottom:2px solid #2a5298;padding-bottom:10px;margin:30px 0 20px;">EDUCATION</h3>';
+        f += '<div class="form-group"><label>Highest Level <span class="required">*</span></label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="highestLevel" value="University" required> University</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="highestLevel" value="College"> College</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="highestLevel" value="Other"> Other</label></div></div>';
+        f += '<div class="form-group"><label>Achievement</label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="achievement" value="Masters"> Masters</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="achievement" value="Degree"> Degree</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="achievement" value="Diploma"> Diploma</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="achievement" value="Professional course"> Professional course</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="achievement" value="Other"> Other</label></div></div>';
+        f += '<div class="form-group"><label>In which field is your education background (Specialization) e.g Bcom- Accounts, Finance etc <span class="required">*</span></label><input type="text" name="specialization" required></div>';
+        f += '<div class="form-group"><label>State the year graduated, for CPA state time completed at every level <span class="required">*</span></label><textarea name="graduationCPA" required></textarea></div>';
+
+        // EXPERIENCE
+        f += '<h3 style="color:#2a5298;border-bottom:2px solid #2a5298;padding-bottom:10px;margin:30px 0 20px;">EXPERIENCE</h3>';
+        f += '<div style="background:#f8f9fa;padding:12px;border-radius:8px;margin-bottom:20px;color:#555;font-style:italic;">Be as detailed as possible where required</div>';
+        f += '<div class="form-group"><label>How many years of full-time work experience do you have? <span class="required">*</span></label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="yearsFullTime" value="Below 5 years" required> Below 5 years</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="yearsFullTime" value="5 - 7 years"> 5 - 7 years</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="yearsFullTime" value="8 - 10 years"> 8 - 10 years</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="yearsFullTime" value="Above 10 years"> Above 10 years</label></div></div>';
+        f += '<div class="form-group"><label>Do you have experience in financial accounting within a manufacturing organization? <span class="required">*</span></label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="mfgExperience" value="Yes" required> Yes</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="mfgExperience" value="No"> No</label></div></div>';
+        f += '<div class="form-group"><label>List out the financial statements you have prepared and how you have ensured you are accurate and complete <span class="required">*</span></label><textarea name="financialStatements" required></textarea></div>';
+        f += '<div class="form-group"><label>How do you prepare for the annual audit by an external auditor? <span class="required">*</span></label><textarea name="auditPreparation" required></textarea></div>';
+        f += '<div class="form-group"><label>Describe your experience in team management within the accounting department <span class="required">*</span></label><textarea name="teamManagement" required></textarea></div>';
+        f += '<div class="form-group"><label>How do you evaluate the effectiveness of the Accounts Receivables team? <span class="required">*</span></label><textarea name="arTeamEval" required></textarea></div>';
+        f += '<div class="form-group"><label>How do you evaluate the effectiveness of the Accounts Payables team? <span class="required">*</span></label><textarea name="apTeamEval" required></textarea></div>';
+        f += '<div class="form-group"><label>Describe your current role - and add 2 or 3 achievements you are most proud of <span class="required">*</span></label><textarea name="currentRoleAchievements" required></textarea></div>';
+        f += '<div class="form-group"><label>Have you worked with an ERP before? <span class="required">*</span></label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="erpExperience" value="Yes" required> Yes</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="erpExperience" value="No"> No</label></div></div>';
+        f += '<div class="form-group"><label>How did you get to know about this opportunity? <span class="required">*</span></label><div>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="howHeard" value="Telegram" required> Telegram</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="howHeard" value="WhatsApp"> WhatsApp</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="howHeard" value="LinkedIn"> LinkedIn</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="howHeard" value="University Alumni"> University Alumni</label>';
+        f += '<label style="font-weight:normal;display:block;margin:5px 0;"><input type="radio" name="howHeard" value="Other"> Other</label></div></div>';
+
+      } else {
+        // Default fields for other positions
+        f += '<div class="form-group"><label>Relevant Experience <span class="required">*</span></label>';
+        f += '<textarea name="field1" required></textarea></div>';
+        f += '<div class="form-group"><label>Key Skills <span class="required">*</span></label>';
+        f += '<textarea name="field2" required></textarea></div>';
+        f += '<div class="form-group"><label>Additional Information</label>';
+        f += '<textarea name="field3"></textarea></div>';
+      }
+      
+      c.innerHTML = f;
+    }
+
+    // ===============================================
+    // FILE UPLOAD HANDLING
+    // ===============================================
+    document.getElementById('cvFile').onchange = function(e) {
+      var file = e.target.files[0];
+      if (file) {
+        if (file.size > 5242880) { 
+          alert('File must be less than 5MB'); 
+          e.target.value = ''; 
+          document.getElementById('fileName').textContent = ''; 
+          return; 
+        }
+        if (file.type !== 'application/pdf') { 
+          alert('Only PDF files allowed'); 
+          e.target.value = ''; 
+          document.getElementById('fileName').textContent = ''; 
+          return; 
+        }
+        document.getElementById('fileName').textContent = 'Selected: ' + file.name + ' (' + (file.size / 1048576).toFixed(2) + ' MB)';
+      }
+    };
+
+    // ===============================================
+    // FORM SUBMISSION
+    // ===============================================
+    document.getElementById('applicationForm').onsubmit = function(e) {
+      e.preventDefault();
+      
+      var btn = document.getElementById('submitBtn');
+      var load = document.getElementById('loadingDiv');
+      var msg = document.getElementById('messageBox');
+      
+      btn.disabled = true;
+      load.classList.add('active');
+      msg.style.display = 'none';
+
+      var fd = new FormData(this);
+      var data = {};
+      fd.forEach(function(value, key) {
+        if (key !== 'cvFile') data[key] = value;
+      });
+
+      var cv = document.getElementById('cvFile').files[0];
+      if (cv) {
+        var r = new FileReader();
+        r.onload = function(ev) {
+          data.cvFile = { 
+            data: ev.target.result.split(',')[1], 
+            mimeType: cv.type, 
+            name: cv.name 
+          };
+          submitToServer(data, btn, load, msg);
+        };
+        r.readAsDataURL(cv);
+      } else {
+        submitToServer(data, btn, load, msg);
+      }
+      
+      return false;
+    };
+
+    // ===============================================
+    // SUBMIT TO SERVER
+    // ===============================================
+    function submitToServer(data, btn, load, msg) {
+      // REPLACE THIS URL WITH YOUR GOOGLE APPS SCRIPT DEPLOYMENT URL
+      var API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID_HERE/exec';
+      
+      fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      })
+      .then(function() {
+        load.classList.remove('active');
+        msg.className = 'message success';
+        msg.textContent = 'Application submitted successfully! Check your email for confirmation.';
+        msg.style.display = 'block';
+        document.getElementById('applicationForm').reset();
+        document.getElementById('fileName').textContent = '';
+        btn.disabled = false;
+        
+        // Scroll to top to see message
+        window.scrollTo(0, 0);
+      })
+      .catch(function(error) {
+        load.classList.remove('active');
+        msg.className = 'message error';
+        msg.textContent = 'Submission failed. Please try again or contact HR directly.';
+        msg.style.display = 'block';
+        btn.disabled = false;
+        
+        // Scroll to top to see message
+        window.scrollTo(0, 0);
+      });
+    }
+  </script>
+</body>
+</html>
